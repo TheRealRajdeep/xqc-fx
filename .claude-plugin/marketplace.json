@@ -1,0 +1,12 @@
+{
+  "name": "xqc-fx",
+  "description": "xQc-inspired typing animations for the Claude Code terminal.",
+  "owner": { "name": "TheRealRajdeep" },
+  "plugins": [
+    {
+      "name": "xqc-fx",
+      "source": "./",
+      "description": "Animated xQc catchphrases as you type in the Claude Code terminal."
+    }
+  ]
+}
