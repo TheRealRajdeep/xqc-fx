@@ -92,7 +92,7 @@ export const register: Register = (on) => {
             return
           }
         }
-        const decorations = render(hit, frame, hit.end === text.length)
+        const decorations = render(hit, frame, text)
         const result = await $.prompt.paint({ text, decorations })
         if (active !== burst) return
         if (frame === FRAME_COUNT || (!result.isPainted && burst.text === text)) stop()
