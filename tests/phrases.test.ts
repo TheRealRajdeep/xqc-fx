@@ -39,6 +39,17 @@ test('avoids partial words, unrelated edits, commands and shell input', () => {
   expect(findHit(paste, 0, paste.length)?.start).toBe(200_000)
 })
 
+test('closing punctuation keeps the sprite at the end of the draft', () => {
+  for (const draft of ['(megacook)', '“megacook”', '"megacook" ', '[megacook]!', '`megacook`']) {
+    const hit = findHit(draft, 0, draft.length)!
+    const runs = render(hit, 4, draft)
+    expect(runs.some(run => run.virtualText && run.start === draft.length && run.end === draft.length)).toBe(true)
+    for (const suffix of [' next', '\n', '         ']) {
+      expect(render(hit, 4, draft + suffix).some(run => run.virtualText)).toBe(false)
+    }
+  }
+})
+
 test('every effect has a distinct animation, bounded runs and a clean final frame', () => {
   const animations = new Set<string>()
   for (const words of Object.values(phrases)) {
