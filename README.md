@@ -2,7 +2,7 @@
 
 Type `megacook` and an orange heat wave rolls over the letters. Try `swarm it` for converging pointers or `zerg it` for a pair of purple bugs. The effects start as you type in Claude Code's terminal, before you press Enter.
 
-![Preview of megacook, swarm it, zerg it, yoink, lock it in and hill climb loop](assets/demo.gif)
+![Preview of megacook, swarm it, zerg it, juice it, git this, bing bong and swarm and zerg](assets/demo.gif)
 
 *Preview rendered from the plugin's animation frames. The terminal font determines how the symbols look.*
 
@@ -11,18 +11,18 @@ Type `megacook` and an orange heat wave rolls over the letters. Try `swarm it` f
 Run this in your terminal with Claude Code **2.1.332 or later** and mods enabled. This version lets the plugin detect screen reader mode even when you set it with a command-line flag.
 
 ```sh
-claude plugin install xqc-fx --marketplace "TheRealRajdeep/xqc-fx#v1.0.2"
+claude plugin install xqc-fx --marketplace "TheRealRajdeep/xqc-fx#v1.1.0"
 ```
 
-Start `claude` or run `/reload-plugins` in an open session. Type `megacook` in the main prompt and pause for a moment. Use `/xqc-fx words` to browse all 413 triggers.
+Start `claude` or run `/reload-plugins` in an open session. Type `megacook` in the main prompt and pause for a moment. Use `/xqc-fx words` to browse all 700 triggers.
 
-### Upgrade from v1.0.0 or v1.0.1
+### Upgrade from a pinned v1.0.x release
 
-Those versions can appear active while Claude Code rejects their animation frames. If you installed an older tag, replace the pinned marketplace and run `/reload-plugins` in any open session.
+Claude Code remembers the tag used during installation. To upgrade a user-scoped install from an older tag, replace the pinned marketplace and run `/reload-plugins` in any open session.
 
 ```sh
-claude plugin marketplace remove xqc-fx
-claude plugin install xqc-fx --marketplace "TheRealRajdeep/xqc-fx#v1.0.2"
+claude plugin marketplace remove xqc-fx --scope user
+claude plugin install xqc-fx --marketplace "TheRealRajdeep/xqc-fx#v1.1.0"
 ```
 
 ### Try it for one session
@@ -30,7 +30,7 @@ claude plugin install xqc-fx --marketplace "TheRealRajdeep/xqc-fx#v1.0.2"
 To try a local copy, run these commands from the folder where you want the checkout.
 
 ```sh
-git clone --depth 1 --branch v1.0.2 https://github.com/TheRealRajdeep/xqc-fx.git
+git clone --depth 1 --branch v1.1.0 https://github.com/TheRealRajdeep/xqc-fx.git
 claude --plugin-dir ./xqc-fx
 ```
 
@@ -43,14 +43,21 @@ If you already have the packaged ZIP, run `claude --plugin-dir ./xqc-fx.zip` fro
 | `megacook`, `let claude cook`, `hypercook` | Heat rolls across the text or flares from the center. |
 | `swarm it`, `mass swarming`, `hyper swarm` | Blue pointers converge. |
 | `zerg it`, `mass zerg` | Purple bugs scuttle in. |
+| `swarm and zerg`, `zerg and swarm` | Blue pointers chase the bugs. |
+| `juice it`, `juice the graphics` | A lime-green splash rises and scatters. |
+| `git this`, `roll it back` | Commits appear on a branch, or arrows rewind to a checkpoint. |
+| `screenshot`, `playtest`, `one shot prompt this` | A shutter closes, a play button loads, or an arrow hits a bullseye. |
+| `bing bong`, `prompt lord`, `ultrafast`, `xqcl` | A waveform pulses, a crown appears, a gauge fills, or a heart beats. |
 | `yoink`, `observe`, `enhance` | A hook pulls a diamond in, an eye scans, or gold stars sparkle. |
 | `lock it in`, `show proof` | A target snaps shut or a check mark appears. |
 | `gauntlet loop`, `hill climb loop` | A ring spins or a staircase climbs. |
 | `ayo`, `you're fired`, `promoted` | A quick reaction, ejection or promotion plays. |
 
-**22 effects** cover the full list. Matching ignores case and accepts variations in spacing, hyphens and apostrophes. A new match takes over from the previous one. For a paste, the matcher looks near the end and picks the last matching phrase, preferring the longest match at that position. Slash commands and drafts starting with `!` skip matching.
+**33 effects** cover the full list. Matching ignores case and accepts variations in spacing, hyphens and apostrophes. A new match takes over from the previous one. For a paste, the matcher looks near the end and picks the last matching phrase, preferring the longest match at that position. Slash commands and drafts starting with `!` skip matching.
 
-The mod uses Claude Code's prompt decorations. A burst lasts about 0.8 seconds. At the end of a draft, temporary symbols appear beside the word. Inside a sentence, only the letters light up so the rest of the line stays in place. Your draft, cursor and submitted text stay intact. The effects run locally without model requests, network calls or prompt storage.
+Each burst lasts about a second. A highlight travels over the letters while a small multicolor animation plays at the end of the draft. It stays visible through a trailing space or punctuation. Once you type the next word, only the highlight continues so the rest of the line stays in place.
+
+Claude Code draws these effects as temporary prompt decorations. Your draft, cursor and submitted text stay intact. The effects run locally without model requests, network calls or prompt storage.
 
 Use `/xqc-fx off` and `/xqc-fx on` for the current session. The mod respects **Reduce motion** in `/config` and skips animation when screen reader mode is on or its status is unavailable. To check that the mod loaded, find `xqc-fx` among active mods in `/plugin`.
 
