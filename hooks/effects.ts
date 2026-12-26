@@ -354,7 +354,7 @@ export function render(hit: Hit, frame: number, text: string): PromptDecoration[
 
   // Let punctuation and a trailing space keep the sprite alive. Never
   // insert it between words or scan a long suffix on each timer tick.
-  if (text.length - end <= 8 && /^[ \t.,!?:;…]*$/.test(text.slice(end))) {
+  if (text.length - end <= 8 && /^[ \t\p{P}`]*$/u.test(text.slice(end))) {
     runs.push(...spriteRuns(sprites[pose], text.length, colors, fading))
   }
   return runs
