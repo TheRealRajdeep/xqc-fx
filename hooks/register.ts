@@ -82,7 +82,8 @@ export const register: Register = (on) => {
             $.session.info(),
           ])
           if (active !== burst) return
-          if (reducedMotion === true || ('isScreenReader' in session && session.isScreenReader)) {
+          // Older hosts omit this flag even with --ax-screen-reader enabled.
+          if (reducedMotion === true || session.isScreenReader !== false) {
             stop()
             return
           }

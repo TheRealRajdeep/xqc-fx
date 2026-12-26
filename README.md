@@ -8,10 +8,10 @@ Type `megacook` and an orange heat wave rolls over the letters. Try `swarm it` f
 
 ## Install from GitHub
 
-Run this in your terminal with Claude Code **2.1.326 or later** and mods enabled.
+Run this in your terminal with Claude Code **2.1.332 or later** and mods enabled. This version lets the plugin detect screen reader mode even when you set it with a command-line flag.
 
 ```sh
-claude plugin install xqc-fx --marketplace "TheRealRajdeep/xqc-fx#v1.0.0"
+claude plugin install xqc-fx --marketplace "TheRealRajdeep/xqc-fx#v1.0.1"
 ```
 
 Start `claude` or run `/reload-plugins` in an open session. Type `megacook` in the main prompt and pause for a moment. Use `/xqc-fx words` to browse all 413 triggers.
@@ -21,7 +21,7 @@ Start `claude` or run `/reload-plugins` in an open session. Type `megacook` in t
 To try a local copy, run these commands from the folder where you want the checkout.
 
 ```sh
-git clone --depth 1 --branch v1.0.0 https://github.com/TheRealRajdeep/xqc-fx.git
+git clone --depth 1 --branch v1.0.1 https://github.com/TheRealRajdeep/xqc-fx.git
 claude --plugin-dir ./xqc-fx
 ```
 
@@ -43,7 +43,7 @@ If you already have the packaged ZIP, run `claude --plugin-dir ./xqc-fx.zip` fro
 
 The mod uses Claude Code's prompt decorations. A burst lasts about 0.8 seconds. At the end of a draft, temporary symbols appear beside the word. Inside a sentence, only the letters light up so the rest of the line stays in place. Your draft, cursor and submitted text stay intact. The effects run locally without model requests, network calls or prompt storage.
 
-Use `/xqc-fx off` and `/xqc-fx on` for the current session. The mod respects **Reduce motion** in `/config` and skips animation when Claude Code reports screen reader mode. To check that the mod loaded, find `xqc-fx` among active mods in `/plugin`.
+Use `/xqc-fx off` and `/xqc-fx on` for the current session. The mod respects **Reduce motion** in `/config` and skips animation when screen reader mode is on or its status is unavailable. To check that the mod loaded, find `xqc-fx` among active mods in `/plugin`.
 
 ## Vocabulary
 

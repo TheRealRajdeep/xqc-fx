@@ -7,7 +7,7 @@ function edit(text: string, inputText: string, start = text.length, end = start)
   return { origin: { kind: 'composer' }, text, inputText, cursor: start, start, end }
 }
 
-type Options = { reduced?: boolean, screenReader?: boolean, stale?: boolean }
+type Options = { reduced?: boolean, session?: { isScreenReader?: boolean }, stale?: boolean }
 
 function editor($: Engine, on: On, options: Options = {}) {
   // The test runner exposes composer events, but its EngineNoun declaration
@@ -24,7 +24,8 @@ function editor($: Engine, on: On, options: Options = {}) {
   }))
   on('prompt.change', (_, e) => ({ text: e.text }))
   on('settings.read', () => ({ value: { prefersReducedMotion: options.reduced ?? false } }))
-  on('session.info', () => ({ value: { transcriptPath: '', isScreenReader: options.screenReader } }))
+  const session = options.session ?? { isScreenReader: false }
+  on('session.info', () => ({ value: { transcriptPath: '', ...session } }))
   on('prompt.paint', (_, e) => {
     paints.push(e)
     return { value: { isPainted: !options.stale, text: e.text ?? '', cursor: 0 } }
@@ -101,8 +102,15 @@ test('reduced motion suppresses the burst', async ($, on) => {
 })
 
 test('screen reader mode suppresses the burst', async ($, on) => {
-  const { clock, paints, prompt } = editor($, on, { screenReader: true })
+  const { clock, paints, prompt } = editor($, on, { session: { isScreenReader: true } })
   await prompt.edit(edit('', 'swarm it'))
+  await clock.advance(2000)
+  expect(paints).toHaveLength(0)
+})
+
+test('missing screen reader status suppresses the burst', async ($, on) => {
+  const { clock, paints, prompt } = editor($, on, { session: {} })
+  await prompt.edit(edit('', 'megacook'))
   await clock.advance(2000)
   expect(paints).toHaveLength(0)
 })
