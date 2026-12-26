@@ -4,8 +4,6 @@ Type `megacook` and an orange heat wave rolls over the letters. Try `swarm it` f
 
 ![Seven Claude Code typing effects including flames, pointers, purple bugs, a lime splash, a commit trail, a waveform and pointers chasing bugs.](assets/typing-effects.gif)
 
-*[Open the GIF](assets/typing-effects.gif?raw=true) · The bottom row plays the plugin’s animation frames as each phrase is typed. The top two rows are snapshots of earlier effects. Symbols vary by terminal font.*
-
 ## Install from GitHub
 
 Run this in your terminal with Claude Code **2.1.332 or later** and mods enabled. This version lets the plugin detect screen reader mode even when you set it with a command-line flag.
