@@ -12,6 +12,7 @@ type Options = {
   session?: { isScreenReader?: boolean }
   stale?: boolean
   hiddenDraft?: boolean
+  spaceArrivesDuring?: 'read' | 'paint'
 }
 
 function editor($: Engine, on: On, options: Options = {}) {
@@ -31,13 +32,22 @@ function editor($: Engine, on: On, options: Options = {}) {
     }
     return draft
   })
-  on('prompt.read', () => ({ value: options.hiddenDraft ? { text: '', cursor: 0 } : draft }))
+  on('prompt.read', () => {
+    if (options.hiddenDraft) return { value: { text: '', cursor: 0 } }
+    if (options.spaceArrivesDuring === 'read' && !draft.text.endsWith(' ')) {
+      return { value: { text: draft.text + ' ', cursor: draft.cursor + 1 } }
+    }
+    return { value: draft }
+  })
   on('prompt.change', (_, e) => ({ text: e.text }))
   on('settings.read', () => ({ value: { prefersReducedMotion: options.reduced ?? false } }))
   const session = options.session ?? { isScreenReader: false }
   on('session.info', () => ({ value: { transcriptPath: '', ...session } }))
   on('prompt.paint', (_, e) => {
     paints.push(e)
+    if (options.spaceArrivesDuring === 'paint' && !draft.text.endsWith(' ')) {
+      return { value: { isPainted: false, text: draft.text + ' ', cursor: draft.cursor + 1 } }
+    }
     return { value: { isPainted: !options.stale, text: e.text ?? '', cursor: 0 } }
   })
   return { clock, paints, prompt }
@@ -117,6 +127,25 @@ test('a draft hidden from prompt.read stops the burst before the first paint', a
   await prompt.edit(edit('', 'megacook'))
   await clock.advance(2000)
   expect(paints).toHaveLength(0)
+})
+
+test('a space can reach the first read or paint before its edit hook', async ($, on) => {
+  const options: Options = {}
+  const { clock, paints, prompt } = editor($, on, options)
+  for (const phase of ['read', 'paint'] as const) {
+    options.spaceArrivesDuring = phase
+    await prompt.edit(edit('', 'megacook'))
+    await clock.advance(FRAME_MS)
+    expect(paints).toHaveLength(phase === 'paint' ? 1 : 0)
+    paints.length = 0
+    await prompt.edit(edit('megacook', ' '))
+    await clock.advance(2000)
+    expect(paints).toHaveLength(FRAME_COUNT + 1)
+    expect(paints[0]!.text).toBe('megacook ')
+    expect(paints[0]!.decorations.some(run => run.virtualText && run.start === 9)).toBe(true)
+    expect(paints[FRAME_COUNT]!.decorations).toEqual([])
+    paints.length = 0
+  }
 })
 
 test('a stale draft stops after one refused paint', async ($, on) => {
