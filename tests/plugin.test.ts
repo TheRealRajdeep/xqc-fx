@@ -12,6 +12,7 @@ type Options = {
   session?: { isScreenReader?: boolean }
   stale?: boolean
   hiddenDraft?: boolean
+  spaceArrivesDuring?: 'read' | 'paint'
 }
 
 function editor($: Engine, on: On, options: Options = {}) {
@@ -31,13 +32,22 @@ function editor($: Engine, on: On, options: Options = {}) {
     }
     return draft
   })
-  on('prompt.read', () => ({ value: options.hiddenDraft ? { text: '', cursor: 0 } : draft }))
+  on('prompt.read', () => {
+    if (options.hiddenDraft) return { value: { text: '', cursor: 0 } }
+    if (options.spaceArrivesDuring === 'read' && !draft.text.endsWith(' ')) {
+      return { value: { text: draft.text + ' ', cursor: draft.cursor + 1 } }
+    }
+    return { value: draft }
+  })
   on('prompt.change', (_, e) => ({ text: e.text }))
   on('settings.read', () => ({ value: { prefersReducedMotion: options.reduced ?? false } }))
   const session = options.session ?? { isScreenReader: false }
   on('session.info', () => ({ value: { transcriptPath: '', ...session } }))
   on('prompt.paint', (_, e) => {
     paints.push(e)
+    if (options.spaceArrivesDuring === 'paint' && !draft.text.endsWith(' ')) {
+      return { value: { isPainted: false, text: draft.text + ' ', cursor: draft.cursor + 1 } }
+    }
     return { value: { isPainted: !options.stale, text: e.text ?? '', cursor: 0 } }
   })
   return { clock, paints, prompt }
@@ -70,14 +80,29 @@ test('an edit in the middle lights the right characters without displacing the s
   expect(paints[0]!.decorations.some(run => run.virtualText)).toBe(false)
 })
 
+test('a space or punctuation keeps the sprite beside the cursor until the next word', async ($, on) => {
+  const { clock, paints, prompt } = editor($, on)
+  await prompt.edit(edit('', 'juice it'))
+  await clock.advance(FRAME_MS)
+  const result = await prompt.edit(edit('juice it', '! '))
+  expect(result).toEqual({ text: 'juice it! ', cursor: 10 })
+  await clock.advance(FRAME_MS)
+  const sprite = paints[1]!.decorations.filter(run => run.virtualText)
+  expect(new Set(sprite.map(run => run.color)).size).toBeGreaterThan(1)
+  expect(sprite.every(run => run.start === 10 && run.end === 10)).toBe(true)
+  await prompt.edit(edit('juice it! ', 'n'))
+  await clock.advance(FRAME_MS)
+  expect(paints[2]!.decorations.every(run => run.end <= 8 && !run.virtualText)).toBe(true)
+})
+
 test('typing continues the burst on the new draft and another trigger takes over', async ($, on) => {
   const { clock, paints, prompt } = editor($, on)
   await prompt.edit(edit('', 'swarm it'))
   await clock.advance(FRAME_MS)
-  await prompt.edit(edit('swarm it', ' and '))
+  await prompt.edit(edit('swarm it', ' now '))
   await clock.advance(FRAME_MS)
-  expect(paints[1]!.text).toBe('swarm it and ')
-  await prompt.edit(edit('swarm it and ', 'zerg it'))
+  expect(paints[1]!.text).toBe('swarm it now ')
+  await prompt.edit(edit('swarm it now ', 'zerg it'))
   await clock.advance(2000)
   expect(paints[2]!.decorations[0]!.start).toBe(13)
   expect(paints).toHaveLength(2 + FRAME_COUNT + 1)
@@ -102,6 +127,25 @@ test('a draft hidden from prompt.read stops the burst before the first paint', a
   await prompt.edit(edit('', 'megacook'))
   await clock.advance(2000)
   expect(paints).toHaveLength(0)
+})
+
+test('a space can reach the first read or paint before its edit hook', async ($, on) => {
+  const options: Options = {}
+  const { clock, paints, prompt } = editor($, on, options)
+  for (const phase of ['read', 'paint'] as const) {
+    options.spaceArrivesDuring = phase
+    await prompt.edit(edit('', 'megacook'))
+    await clock.advance(FRAME_MS)
+    expect(paints).toHaveLength(phase === 'paint' ? 1 : 0)
+    paints.length = 0
+    await prompt.edit(edit('megacook', ' '))
+    await clock.advance(2000)
+    expect(paints).toHaveLength(FRAME_COUNT + 1)
+    expect(paints[0]!.text).toBe('megacook ')
+    expect(paints[0]!.decorations.some(run => run.virtualText && run.start === 9)).toBe(true)
+    expect(paints[FRAME_COUNT]!.decorations).toEqual([])
+    paints.length = 0
+  }
 })
 
 test('a stale draft stops after one refused paint', async ($, on) => {
@@ -149,6 +193,8 @@ test('the session command lists words, disables effects and enables them again',
   })
   const words = await command('words')
   expect(words.text).toContain('hypercook')
+  expect(words.text).toContain('juice the graphics')
+  expect(words.text).toContain('swarm and zerg')
   expect(words.isTextDisplayOnly).toBe(true)
   await command('off')
   await prompt.edit(edit('', 'megacook'))

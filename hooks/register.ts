@@ -6,6 +6,7 @@ import type { Hit } from './phrases'
 type Burst = {
   hit: Hit
   text: string
+  waitingForEdit?: boolean
   timer?: Timer
 }
 
@@ -57,6 +58,7 @@ export const register: Register = (on) => {
     if (!hit) {
       if (active && stillMatches(box.text, active.hit)) {
         active.text = box.text
+        active.waitingForEdit = false
       } else if (active) {
         stop()
         await $.prompt.paint({ decorations: [] })
@@ -72,8 +74,20 @@ export const register: Register = (on) => {
     active = burst
     let frame = 0
     let painting = false
+
+    // The host can see the next keystroke before prompt.edit runs. Give that
+    // hook one tick to catch up, and only paint text it has confirmed.
+    function handleStaleDraft(observed: string) {
+      if (observed !== burst.text && stillMatches(observed, burst.hit)) {
+        burst.waitingForEdit = true
+      } else {
+        stop()
+      }
+    }
+
     burst.timer = $.clock.every(FRAME_MS, async () => {
       if (painting || active !== burst) return
+      if (burst.waitingForEdit) return stop()
       painting = true
       try {
         const text = burst.text
@@ -87,15 +101,20 @@ export const register: Register = (on) => {
           ])
           if (active !== burst || burst.text !== text) return
           // Older hosts omit this flag even with --ax-screen-reader enabled.
-          if (draft.text !== text || reducedMotion === true || session.isScreenReader !== false) {
+          if (reducedMotion === true || session.isScreenReader !== false) {
             stop()
             return
           }
+          if (draft.text !== text) return handleStaleDraft(draft.text)
         }
-        const decorations = render(hit, frame, hit.end === text.length)
+        const decorations = render(hit, frame, text)
         const result = await $.prompt.paint({ text, decorations })
         if (active !== burst) return
-        if (frame === FRAME_COUNT || (!result.isPainted && burst.text === text)) stop()
+        if (!result.isPainted) {
+          if (burst.text === text) handleStaleDraft(result.text)
+          return
+        }
+        if (frame === FRAME_COUNT) stop()
         frame++
       } catch {
         // A closed or unavailable prompt must not leave a repeating timer.

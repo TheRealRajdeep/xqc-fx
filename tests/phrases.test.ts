@@ -22,6 +22,10 @@ test('edits preserve UTF-16 offsets and prefer the longest matching phrase', () 
   expect(findHit('swarm IT hard', 12, 13)).toEqual({ effect: 'cursors', start: 0, end: 13 })
   expect(findHit('try zerg it next', 6, 7)).toEqual({ effect: 'bugs', start: 4, end: 11 })
   expect(findHit('swarm it, then lock it in', 0, 25)?.effect).toBe('focus')
+  const combo = 'please SWARM-and-ZERG'
+  expect(findHit(combo, combo.length - 1, combo.length)).toEqual({
+    effect: 'combo', start: 7, end: combo.length,
+  })
 })
 
 test('avoids partial words, unrelated edits, commands and shell input', () => {
@@ -35,24 +39,42 @@ test('avoids partial words, unrelated edits, commands and shell input', () => {
   expect(findHit(paste, 0, paste.length)?.start).toBe(200_000)
 })
 
+test('closing punctuation keeps the sprite at the end of the draft', () => {
+  for (const draft of ['(megacook)', '“megacook”', '"megacook" ', '[megacook]!', '`megacook`']) {
+    const hit = findHit(draft, 0, draft.length)!
+    const runs = render(hit, 4, draft)
+    expect(runs.some(run => run.virtualText && run.start === draft.length && run.end === draft.length)).toBe(true)
+    for (const suffix of [' next', '\n', '         ']) {
+      expect(render(hit, 4, draft + suffix).some(run => run.virtualText)).toBe(false)
+    }
+  }
+})
+
 test('every effect has a distinct animation, bounded runs and a clean final frame', () => {
   const animations = new Set<string>()
   for (const words of Object.values(phrases)) {
     const word = words[0]
     const hit = findHit(word, 0, word.length)!
     const frames = []
+    const colors = new Set()
     for (let frame = 0; frame < FRAME_COUNT; frame++) {
-      const runs = render(hit, frame, true)
-      frames.push(runs[runs.length - 1]!.virtualText)
+      const runs = render(hit, frame, word)
+      const sprite = runs.map(run => run.virtualText).join('')
+      expect(sprite.startsWith(' ') && sprite.length <= 9).toBe(true)
+      frames.push(sprite)
       for (const run of runs) {
         expect(run.start >= 0 && run.end >= run.start && run.end <= word.length).toBe(true)
-        if (run.virtualText) expect(run.start).toBe(word.length)
+        if (run.virtualText) {
+          expect(run.start).toBe(word.length)
+          colors.add(run.color)
+        }
       }
     }
-    expect(new Set(frames).size).toBeGreaterThan(1)
+    expect(new Set(frames).size).toBeGreaterThan(8)
+    expect(colors.size).toBeGreaterThan(1)
     animations.add(frames.join('/'))
-    expect(render(hit, FRAME_COUNT, true)).toEqual([])
-    expect(render(hit, 3, false).some(run => run.virtualText)).toBe(false)
+    expect(render(hit, FRAME_COUNT, word)).toEqual([])
+    expect(render(hit, 3, word + ' next').some(run => run.virtualText)).toBe(false)
   }
   expect(animations.size).toBe(Object.keys(phrases).length)
 })
