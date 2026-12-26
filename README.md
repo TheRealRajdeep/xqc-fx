@@ -2,9 +2,9 @@
 
 Type `megacook` and an orange heat wave rolls over the letters. Try `swarm it` for converging pointers or `zerg it` for a pair of purple bugs. The effects start as you type in Claude Code's terminal, before you press Enter.
 
-![Preview of megacook, swarm it, zerg it, juice it, git this, bing bong and swarm and zerg](assets/demo.gif)
+![Seven Claude Code typing effects including flames, pointers, purple bugs, a lime splash, a commit trail, a waveform and pointers chasing bugs.](assets/demo.gif)
 
-*Preview rendered from the plugin's animation frames. The terminal font determines how the symbols look.*
+*The bottom row plays the plugin’s animation frames as each phrase is typed. The top two rows are snapshots of earlier effects. Symbols vary by terminal font.*
 
 ## Install from GitHub
 
