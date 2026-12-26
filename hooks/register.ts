@@ -76,19 +76,22 @@ export const register: Register = (on) => {
       if (painting || active !== burst) return
       painting = true
       try {
+        const text = burst.text
         if (frame === 0) {
-          const [reducedMotion, session] = await Promise.all([
+          // Claude Code only accepts paint over a draft from modules that
+          // call prompt.read. Verify the committed text once per burst.
+          const [draft, reducedMotion, session] = await Promise.all([
+            $.prompt.read(),
             $.settings.read({ key: 'prefersReducedMotion' }),
             $.session.info(),
           ])
-          if (active !== burst) return
+          if (active !== burst || burst.text !== text) return
           // Older hosts omit this flag even with --ax-screen-reader enabled.
-          if (reducedMotion === true || session.isScreenReader !== false) {
+          if (draft.text !== text || reducedMotion === true || session.isScreenReader !== false) {
             stop()
             return
           }
         }
-        const text = burst.text
         const decorations = render(hit, frame, hit.end === text.length)
         const result = await $.prompt.paint({ text, decorations })
         if (active !== burst) return

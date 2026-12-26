@@ -7,7 +7,12 @@ function edit(text: string, inputText: string, start = text.length, end = start)
   return { origin: { kind: 'composer' }, text, inputText, cursor: start, start, end }
 }
 
-type Options = { reduced?: boolean, session?: { isScreenReader?: boolean }, stale?: boolean }
+type Options = {
+  reduced?: boolean
+  session?: { isScreenReader?: boolean }
+  stale?: boolean
+  hiddenDraft?: boolean
+}
 
 function editor($: Engine, on: On, options: Options = {}) {
   // The test runner exposes composer events, but its EngineNoun declaration
@@ -18,10 +23,15 @@ function editor($: Engine, on: On, options: Options = {}) {
   }
   const clock = mock.clock(on)
   const paints: PromptPaintArgs[] = []
-  on('prompt.edit', (_, e) => ({
-    text: e.text.slice(0, e.start) + e.inputText + e.text.slice(e.end),
-    cursor: e.start + e.inputText.length,
-  }))
+  let draft = { text: '', cursor: 0 }
+  on('prompt.edit', (_, e) => {
+    draft = {
+      text: e.text.slice(0, e.start) + e.inputText + e.text.slice(e.end),
+      cursor: e.start + e.inputText.length,
+    }
+    return draft
+  })
+  on('prompt.read', () => ({ value: options.hiddenDraft ? { text: '', cursor: 0 } : draft }))
   on('prompt.change', (_, e) => ({ text: e.text }))
   on('settings.read', () => ({ value: { prefersReducedMotion: options.reduced ?? false } }))
   const session = options.session ?? { isScreenReader: false }
@@ -85,6 +95,13 @@ test('backspace and history changes cancel timers', async ($, on) => {
   await prompt.change({ text: 'other draft', cursor: 11, origin: { kind: 'history' } })
   await clock.advance(1000)
   expect(paints.filter(p => p.decorations.length)).toHaveLength(1)
+})
+
+test('a draft hidden from prompt.read stops the burst before the first paint', async ($, on) => {
+  const { clock, paints, prompt } = editor($, on, { hiddenDraft: true })
+  await prompt.edit(edit('', 'megacook'))
+  await clock.advance(2000)
+  expect(paints).toHaveLength(0)
 })
 
 test('a stale draft stops after one refused paint', async ($, on) => {

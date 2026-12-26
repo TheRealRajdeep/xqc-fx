@@ -11,17 +11,26 @@ Type `megacook` and an orange heat wave rolls over the letters. Try `swarm it` f
 Run this in your terminal with Claude Code **2.1.332 or later** and mods enabled. This version lets the plugin detect screen reader mode even when you set it with a command-line flag.
 
 ```sh
-claude plugin install xqc-fx --marketplace "TheRealRajdeep/xqc-fx#v1.0.1"
+claude plugin install xqc-fx --marketplace "TheRealRajdeep/xqc-fx#v1.0.2"
 ```
 
 Start `claude` or run `/reload-plugins` in an open session. Type `megacook` in the main prompt and pause for a moment. Use `/xqc-fx words` to browse all 413 triggers.
+
+### Upgrade from v1.0.0 or v1.0.1
+
+Those versions can appear active while Claude Code rejects their animation frames. If you installed an older tag, replace the pinned marketplace and run `/reload-plugins` in any open session.
+
+```sh
+claude plugin marketplace remove xqc-fx
+claude plugin install xqc-fx --marketplace "TheRealRajdeep/xqc-fx#v1.0.2"
+```
 
 ### Try it for one session
 
 To try a local copy, run these commands from the folder where you want the checkout.
 
 ```sh
-git clone --depth 1 --branch v1.0.1 https://github.com/TheRealRajdeep/xqc-fx.git
+git clone --depth 1 --branch v1.0.2 https://github.com/TheRealRajdeep/xqc-fx.git
 claude --plugin-dir ./xqc-fx
 ```
 
